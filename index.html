@@ -1,0 +1,345 @@
+<head>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js"></script>
+</head>
+<header class="topbar">
+  <div class="brand">NutriShip</div>
+  <nav class="nav">
+    <a href="#home" data-route="home" id="link-home">Home Page</a>
+    <a href="#login" data-route="login" id="link-login">Login</a>
+    <a href="#register" data-route="register" id="link-register">Register</a>
+    <a href="#create-shipment" data-route="create-shipment">Create Shipment</a>
+    <a id="link-myorders" href="#my-orders" data-route="my-orders">My Orders</a>
+    <a href="#track-shipment" data-route="track-shipment">Track Shipment</a>
+    <a href="#admin" data-route="admin" id="link-admin" hidden>Admin</a>
+    <button id="btn-logout" class="btn-logout" hidden>Logout</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="card section active" aria-hidden="false">
+    <h1>Welcome to NutriShip</h1>
+    <p class="lede">
+      We sell high-quality nutrition powders and provide a simple flow to create and track your shipments.
+    </p>
+
+    <h2>What we sell</h2>
+    <div class="products">
+      <article class="prod">
+        <h3>Protein Concentrate Powder</h3>
+        <ul>
+          <li><strong>WPC 80</strong> — whey protein concentrate ~80% protein.</li>
+          <li><strong>WPC 90</strong> — higher purity whey protein concentrate ~90% protein.</li>
+        </ul>
+      </article>
+      <article class="prod">
+        <h3>Carbohydrate Powder</h3>
+        <ul>
+          <li><strong>Maltodextrin</strong> — fast-absorbing complex carbs for energy.</li>
+          <li><strong>Dextrose</strong> — simple carbs for quick post-workout refuel.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login" class="card section" aria-hidden="true">
+    <h2>Login</h2>
+    <form id="loginForm" class="auth">
+      <label>Email
+        <input type="email" id="loginEmail" placeholder="you@example.com" required />
+      </label>
+      <label>Password
+        <input type="password" id="loginPass" placeholder="••••••••" required />
+      </label>
+      <button class="btn" type="submit">Login</button>
+      <div id="loginMsg" class="msg" role="status"></div>
+    </form>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register" class="card section" aria-hidden="true">
+    <h2>Register</h2>
+    <form id="registerForm" class="auth">
+      <label>Full Name
+        <input type="text" id="regName" placeholder="John Doe" required />
+      </label>
+      <label>Email
+        <input type="email" id="regEmail" placeholder="you@example.com" required />
+      </label>
+      <label>Password
+        <input type="password" id="regPass" placeholder="Min 8 chars" minlength="8" required />
+      </label>
+      <label>Confirm Password
+        <input type="password" id="regPass2" placeholder="Repeat password" minlength="8" required />
+      </label>
+      <button class="btn" type="submit">Create Account</button>
+      <div id="registerMsg" class="msg" role="status"></div>
+    </form>
+  </section>
+
+  <!-- CREATE SHIPMENT -->
+  <section id="create-shipment" class="card section" aria-hidden="true">
+    <h2>Create Shipment</h2>
+    <form id="shipmentForm" class="auth">
+      <div class="grid">
+        <label>Product Category
+          <select id="prodCategory" required>
+            <option value="Protein Concentrate">Protein Concentrate Powder</option>
+            <option value="Carbohydrate">Carbohydrate Powder</option>
+          </select>
+        </label>
+
+        <label>Variant
+          <select id="prodVariant" required></select>
+        </label>
+
+        <label>Weight (kg)
+          <input type="number" id="weightKg" min="1" step="1" placeholder="500" required />
+        </label>
+
+        <label>Container Type
+          <select id="containerType" required>
+            <option value="Small">Small (2,000 kg)</option>
+            <option value="Medium">Medium (5,000 kg)</option>
+            <option value="Large">Large (10,000 kg)</option>
+          </select>
+        </label>
+
+        <label>Destination
+          <select id="destination" required>
+            <option value="Berlin">Berlin, Germany (3,000 km)</option>
+            <option value="Paris">Paris, France (2,800 km)</option>
+            <option value="London">London, UK (3,200 km)</option>
+            <option value="Rome">Rome, Italy (2,200 km)</option>
+            <option value="Istanbul">Istanbul, Türkiye (1,000 km)</option>
+          </select>
+        </label>
+
+        <label>Product Image (optional)
+          <input type="file" id="productImage" accept="image/*" />
+          <img id="imgPreview" alt="" style="display:none;margin-top:8px;max-height:80px;border-radius:8px;border:1px solid rgba(148,163,184,.25)" />
+        </label>
+      </div>
+
+      <button class="btn" type="submit">Calculate</button>
+      <p class="hint">Price = Distance × Rate per km × Variant Quality</p>
+      <div id="shipMsg" class="msg"></div>
+    </form>
+
+    <div id="orderSummary" class="result" style="display:none;"></div>
+  </section>
+
+  <!-- MY ORDERS -->
+  <section id="my-orders" class="card section" aria-hidden="true">
+    <h2>My Orders</h2>
+
+    <div class="row" style="gap:8px; align-items:center">
+      <input id="myOrdersSearch" type="text" placeholder="Search by ID / product / destination" />
+      <select id="myOrdersSort">
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+        <option value="priceDesc">Price high → low</option>
+        <option value="priceAsc">Price low → high</option>
+        <option value="weightDesc">Weight high → low</option>
+        <option value="weightAsc">Weight low → high</option>
+      </select>
+    </div>
+
+    <div id="myOrdersList" style="margin-top:12px;"></div>
+    <p id="myOrdersEmpty" class="muted" style="display:none">No orders yet.</p>
+  </section>
+
+  <!-- TRACK SHIPMENT -->
+  <section id="track-shipment" class="card section" aria-hidden="true">
+    <h2>Track Shipment</h2>
+
+    <div class="row">
+      <input type="text" id="trackId" placeholder="Enter Order ID (e.g., ORD-1001)" />
+      <button id="btnTrack" class="btn" type="button">Check Status</button>
+    </div>
+
+    <div id="trackHelp" class="muted" style="margin-top:8px;"></div>
+    <div id="trackCard" class="result" style="display:none; margin-top:14px;"></div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="admin" class="card section" aria-hidden="true">
+    <h2>Admin Dashboard</h2>
+    <div class="muted" style="margin-bottom:8px">
+      Manage shipments, containers, fleet, financials, inventory and reporting.
+    </div>
+
+    <div class="admin-btns">
+      <button id="btnListPending"   class="btn" type="button">Shipments</button>
+      <button id="btnOptimize"      class="btn" type="button">Container Optimization</button>
+      <button id="btnSavePlan"      class="btn" type="button" disabled>Save Grouping</button>
+      <button id="btnShowFleet"     class="btn" type="button">Fleet Management</button>
+      <button id="btnShowFinance"   class="btn" type="button">Financial Summary</button>
+      <button id="btnShowInventory" class="btn" type="button">Inventory Management</button>
+      <button id="btnShowReports"   class="btn" type="button">Reports</button>
+      <button id="btnExportPDF"     class="btn" type="button">Export PDF</button>
+    </div>
+
+    <!-- Shipments Panel -->
+    <div id="shipmentsPanel" style="display:none">
+      <hr style="border-color:rgba(148,163,184,.15); margin:18px 0" />
+      <h2>Admin — Shipments</h2>
+      <div class="muted" style="margin-bottom:8px">
+        View all shipments (Pending, Ready, In Transit, Delivered, Cancelled), filter by status, and search.
+      </div>
+
+      <div class="row" style="margin:8px 0; gap:8px; flex-wrap:wrap;">
+        <input id="shipmentsSearch" type="text" placeholder="Search by ID / customer / destination" />
+        <select id="shipmentsStatusFilter">
+          <option value="All">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Ready for Transport">Ready for Transport</option>
+          <option value="Fleet Assigned">Fleet Assigned</option>
+          <option value="In Transit">In Transit</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div id="shipmentsList" class="result"></div>
+    </div>
+
+    <!-- Pending & Optimization -->
+    <div id="pendingList" class="result" style="display:none"></div>
+    <div id="optResult"   class="result" style="display:none"></div>
+
+    <!-- Fleet Management Panel -->
+    <div id="fleetPanel" style="display:none">
+      <hr style="border-color:rgba(148,163,184,.15); margin:18px 0" />
+      <h2>Admin — Fleet Management</h2>
+      <div class="muted" style="margin-bottom:8px">
+        Assign trucks/ships to Ready-for-Transport containers and calculate trip expenses.
+      </div>
+
+      <div class="grid">
+        <label>Container (Ready for Transport)
+          <select id="fleetContainerSelect"></select>
+        </label>
+        <label>Payload (kg)
+          <input type="number" id="fleetPayload" readonly />
+        </label>
+      </div>
+
+      <div class="result" style="margin-top:12px">
+        <h3>Truck Leg (Domestic / Port Transfer)</h3>
+        <div class="grid">
+          <label>Truck
+            <select id="truckSelect"></select>
+          </label>
+          <label>Distance (km)
+            <input type="number" id="truckKm" min="0" step="1" value="100" />
+          </label>
+          <label>Expense (₺)
+            <input type="text" id="truckExpense" readonly />
+          </label>
+        </div>
+      </div>
+
+      <div class="result" style="margin-top:12px">
+        <h3>Ship Leg (International)</h3>
+        <div class="grid">
+          <label>Ship
+            <select id="shipSelect"></select>
+          </label>
+          <label>Distance (km)
+            <input type="number" id="shipKm" min="0" step="1" />
+          </label>
+          <label>Expense (₺)
+            <input type="text" id="shipExpense" readonly />
+          </label>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px; gap:8px;">
+        <button class="btn" id="btnCalcFleet" type="button">Calculate Fleet Expense</button>
+        <button class="btn" id="btnSaveFleet" type="button" disabled>Save Fleet Assignment</button>
+      </div>
+
+      <div id="fleetSummary" class="result" style="display:none"></div>
+    </div>
+
+    <!-- Financial Summary Panel -->
+    <div id="financePanel" style="display:none">
+      <hr style="border-color:rgba(148,163,184,.15); margin:18px 0" />
+      <h2>Admin — Financial Summary</h2>
+      <div class="muted" style="margin-bottom:8px">
+        View Revenue, Expenses, Net Income, Tax (20%) and Profit After Tax based on current data.
+      </div>
+
+      <div class="result">
+        <div class="grid">
+          <div>
+            <h3>Revenue</h3>
+            <p id="finRevenue" class="muted">₺0</p>
+          </div>
+          <div>
+            <h3>Total Expenses</h3>
+            <p id="finExpenses" class="muted">₺0</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <h3>Net Income</h3>
+            <p id="finNet" class="muted">₺0</p>
+          </div>
+          <div>
+            <h3>Tax (20%)</h3>
+            <p id="finTax" class="muted">₺0</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <h3>Profit After Tax</h3>
+            <p id="finProfit" class="muted">₺0</p>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="btnCalcFinance" type="button">Recalculate Financials</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Management Panel -->
+    <div id="inventoryPanel" style="display:none">
+      <hr style="border-color:rgba(148,163,184,.15); margin:18px 0" />
+      <h2>Admin — Inventory Management</h2>
+      <div class="muted" style="margin-bottom:8px">
+        View product stock levels, compare with minimum stock, and see LOW / OK status.
+        Inventory updates automatically when shipments are created or cancelled.
+      </div>
+
+      <div id="invList" class="result"></div>
+    </div>
+
+    <!-- Reports Panel -->
+    <div id="reportsPanel" style="display:none">
+      <hr style="border-color:rgba(148,163,184,.15); margin:18px 0" />
+      <h2>Admin — Reports</h2>
+      <div class="muted" style="margin-bottom:8px">
+        Comprehensive reporting: integrated metrics + underlying data tables.
+      </div>
+
+      <div id="reportsContent" class="result"></div>
+
+      <div class="row" style="margin-top:12px; gap:8px;">
+        <button id="btnClearDemo" class="btn secondary" type="button">
+          Clear Demo Data (Admin)
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  © 2025 NutriShip • Customer Page Demo
+</footer>
